@@ -169,6 +169,67 @@ npm test         # pruebas de humo (media utils, DLNA, mpv, player)
 
 ---
 
+## 📥 Descargar e instalar en Android
+
+### 1. Descargar el APK
+
+- **Descarga directa:** [⬇️ PedroFlix-Android.apk](https://github.com/datak0w/PedroFlix/releases/latest/download/PedroFlix-Android.apk)
+- O entra en **[Releases](https://github.com/datak0w/PedroFlix/releases)** → `v1.0.0` → **Assets** → `PedroFlix-Android.apk`.
+
+| Dato | Valor |
+| --- | --- |
+| Versión mínima | Android 8.0 (API 28) o superior |
+| Arquitecturas | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
+| Tamaño | ~61 MB |
+| Paquete | `com.pedroflix.app` |
+
+> Descárgalo directamente en el móvil o pásalo por USB, Telegram, Drive, etc. No requiere ordenador para funcionar.
+
+### 2. Permitir instalar apps desconocidas
+
+Android bloquea los APK que no vienen de Play Store. Al abrir el archivo descargado normalmente te pedirá permiso:
+
+- **Samsung (One UI / Android 13-16):**
+  `Ajustes` → `Seguridad y privacidad` → `Instalar apps desconocidas` → elige **Chrome** o **Mis archivos** → activa **Permitir desde esta fuente**.
+- **Android stock / Pixel:**
+  `Ajustes` → `Apps` → `Acceso especial` → `Instalar apps desconocidas` → elige el navegador o gestor de archivos → activa **Permitir desde esta fuente**.
+- Vuelve a abrir el APK y pulsa **Instalar**.
+- Si **Play Protect** avisa de que es una “app desconocida” o “no es segura”, pulsa **Más detalles** → **Instalar de todas formas**. El APK está firmado con clave de desarrollo, no con la clave de Play Store.
+
+### 3. Primera apertura
+
+- Acepta el permiso de **notificaciones** (Android 13+) para que el servicio de descargas en segundo plano muestre su aviso.
+- Concede **Internet/WiFi** si el sistema lo solicita.
+- Para **enviar a la TV**: conecta el móvil y la Samsung a la misma WiFi; pulsa **TV** en una versión o en el reproductor y elige la TV (o escribe su IP si no aparece por SSDP).
+- Para **Ver ahora** no hace falta permiso de almacenamiento: usa la carpeta privada de la app (o la SD si hay una insertada) y borra el vídeo al salir del reproductor.
+
+### 4. Permisos que usa la app
+
+| Permiso | Para qué se usa |
+| --- | --- |
+| Internet / acceso a red | Buscar torrents, descargar, streaming y DLNA |
+| Notificaciones (Android 13+) | Aviso del servicio de descargas en segundo plano |
+| WiFi / multicast | Descubrir la Samsung TV por SSDP en la red local |
+| Almacenamiento | **No requiere permiso especial**: usa almacenamiento privado de la app (o su carpeta propia en la SD) |
+| Tráfico HTTP local | Servidor local efímero para enviar el vídeo a la TV (cleartext) |
+
+### 5. Instalar por ADB (opcional)
+
+```bash
+adb install -r PedroFlix-Android.apk
+```
+
+Si ya tenías una versión con otra firma y da error, desinstala primero (se pierden ajustes/descargas):
+
+```bash
+adb uninstall com.pedroflix.app
+adb install PedroFlix-Android.apk
+```
+
+Para actualizar a una versión nueva, descarga el APK y pulsa **Instalar** encima o usa `adb install -r` (conserva ajustes, progreso y descargas).
+
+---
+
 ## 📱 Compilar e instalar Android
 
 Requisitos: JDK 17 y Android SDK (compileSdk 35, minSdk 28).
