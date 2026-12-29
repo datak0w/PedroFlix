@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pf_black">#0B0B0B</color>
+    <color name="pf_bg">#141414</color>
+    <color name="pf_panel">#181818</color>
+    <color name="pf_panel2">#202020</color>
+    <color name="pf_red">#E50914</color>
+    <color name="pf_red_dark">#B20710</color>
+    <color name="pf_text">#FFFFFF</color>
+    <color name="pf_muted">#A6A6A6</color>
+    <color name="pf_green">#46D369</color>
+    <color name="pf_yellow">#F5C518</color>
+    <color name="pf_border">#26FFFFFF</color>
+    <color name="pf_transparent">#00000000</color>
+</resources>

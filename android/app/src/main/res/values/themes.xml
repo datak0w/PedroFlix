@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PedroFlix" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/pf_red</item>
+        <item name="colorPrimaryVariant">@color/pf_red_dark</item>
+        <item name="colorOnPrimary">@color/pf_text</item>
+        <item name="colorSecondary">@color/pf_red</item>
+        <item name="colorOnSecondary">@color/pf_text</item>
+        <item name="android:colorBackground">@color/pf_black</item>
+        <item name="android:windowBackground">@color/pf_black</item>
+        <item name="android:statusBarColor">@color/pf_black</item>
+        <item name="android:navigationBarColor">@color/pf_black</item>
+        <item name="android:textColor">@color/pf_text</item>
+        <item name="android:textColorPrimary">@color/pf_text</item>
+        <item name="android:textColorSecondary">@color/pf_muted</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorControlNormal">@color/pf_muted</item>
+        <item name="colorControlActivated">@color/pf_red</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style name="Theme.PedroFlix.Player" parent="Theme.PedroFlix">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@color/pf_black</item>
+        <item name="android:statusBarColor">@color/pf_black</item>
+        <item name="android:navigationBarColor">@color/pf_black</item>
+    </style>
+</resources>
