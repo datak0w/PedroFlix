@@ -6,6 +6,7 @@ import { useArtwork } from '../lib/artwork.js'
 import { useInView } from '../lib/useInView.js'
 import { Poster } from './Poster.jsx'
 import { TitleModal } from './TitleModal.jsx'
+import { LibraryModal } from './LibraryModal.jsx'
 
 const SUGGESTIONS = ['Sintel', 'Big Buck Bunny', 'Tears of Steel', 'Ubuntu', 'Arch Linux', 'Blender Open Movies']
 const CATEGORIES = ['all', 'movie', 'tv', 'anime', 'audio', 'other']
@@ -46,12 +47,12 @@ function TitleCard ({ group, downloadsByHash, onOpen }) {
   )
 }
 
-function LibraryCard ({ download, navigate }) {
+function LibraryCard ({ download, onOpen }) {
   const [ref, inView] = useInView('300px')
   const art = useArtwork({ name: download.name, category: download.category, enabled: inView })
   const pct = Math.round((download.progress || 0) * 100)
   return (
-    <button ref={ref} className="shelf-card" onClick={() => navigate('descargas')} title={download.name}>
+    <button ref={ref} className="shelf-card" onClick={() => onOpen(download)} title={download.name}>
       <div className="shelf-poster">
         <Poster art={inView ? art : undefined} title={download.name} category={download.category} />
         {!download.completed && (
@@ -78,6 +79,7 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
   const [magnet, setMagnet] = useState('')
   const [magnetBusy, setMagnetBusy] = useState(false)
   const [selected, setSelected] = useState(null)
+  const [librarySelectedId, setLibrarySelectedId] = useState(null)
   const inputRef = useRef(null)
   const searchIdRef = useRef(0)
 
@@ -86,6 +88,11 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
     for (const d of downloads) map.set(d.infoHash, d)
     return map
   }, [downloads])
+
+  const librarySelected = useMemo(
+    () => (librarySelectedId ? downloads.find((d) => d.id === librarySelectedId) || null : null),
+    [downloads, librarySelectedId]
+  )
 
   const dayIndex = useMemo(() => Math.floor(Date.now() / 86400000), [])
   const featured = useMemo(() => FEATURED[dayIndex % FEATURED.length], [dayIndex])
@@ -417,7 +424,7 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
               </div>
               <div className="shelf-row">
                 {downloads.slice(0, 14).map((d) => (
-                  <LibraryCard key={d.id} download={d} navigate={navigate} />
+                  <LibraryCard key={d.id} download={d} onOpen={(item) => { setSelected(null); setLibrarySelectedId(item.id) }} />
                 ))}
               </div>
             </section>
@@ -434,7 +441,7 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
             </div>
             <div className="home-feature">
               <span className="home-feature-ico"><Icon name="cast" size={20} /></span>
-              <div><strong>Móvil, PC o Samsung TV</strong><span>Elige pantalla en un toque y controla todo desde el móvil.</span></div>
+              <div><strong>Móvil, PC o tu TV</strong><span>Elige pantalla en un toque y controla todo desde el móvil.</span></div>
             </div>
           </div>
 
@@ -537,6 +544,17 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
           busy={busy}
           navigate={navigate}
           onClose={() => setSelected(null)}
+        />
+      )}
+
+      {librarySelected && (
+        <LibraryModal
+          download={librarySelected}
+          player={player}
+          play={play}
+          navigate={navigate}
+          addToast={addToast}
+          onClose={() => setLibrarySelectedId(null)}
         />
       )}
     </div>

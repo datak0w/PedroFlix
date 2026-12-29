@@ -101,7 +101,7 @@ export function TitleModal ({ group, downloadsByHash, playOrAdd, addOnly, copyMa
                       {target === 'web' ? <Spinner size={14} /> : <Icon name="play" size={14} />}
                       <span>{target === 'web' ? 'Preparando…' : 'Ver aquí'}</span>
                     </button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => playOrAdd(payload, 'tv')} disabled={isBusy} title="Enviar a la Samsung TV">
+                    <button className="btn btn-ghost btn-sm" onClick={() => playOrAdd(payload, 'tv')} disabled={isBusy} title="Enviar a la TV">
                       {target === 'tv' ? <Spinner size={14} /> : <Icon name="tv" size={14} />}
                       <span>TV</span>
                     </button>

@@ -2352,3 +2352,19 @@ video.video::cue {
   .settings-card { padding: 16px; }
   .settings-reset-row { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- Library detail modal ---------- */
+.library-body { display: flex; flex-direction: column; gap: 14px; }
+.library-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.library-actions .btn { min-height: 44px; }
+.library-progress { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 0.78rem; color: var(--muted); }
+.library-progress .progress { flex: 1; }
+.library-files-head { margin-top: 4px; }
+.library-modal .tag-primary { margin-left: 8px; }
+.library-footer { display: flex; justify-content: flex-end; padding-top: 4px; }
+
+@media (max-width: 680px) {
+  .library-actions .btn { flex: 1 1 100%; }
+  .library-footer { justify-content: stretch; }
+  .library-footer .btn { width: 100%; }
+}

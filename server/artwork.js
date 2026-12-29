@@ -406,12 +406,21 @@ export class ArtworkService {
     const key = `${category}|${normalizeTitleKey(title)}|${year || ''}`
     let entry = this._get(key)
 
+    if (year && (!entry || !entry.found)) {
+      const fallback = await this.lookup({ ...params, title, year: null, name: params.name })
+      if (fallback?.found) return fallback
+    }
+
     if (!entry) {
       if (this.inflight.has(key)) {
         entry = await this.inflight.get(key)
       } else {
         const task = this._limit(async () => {
-          const base = await fetchBase({ title, year, category })
+          let base = await fetchBase({ title, year, category })
+          if (!base?.poster && year) {
+            const fallback = await fetchBase({ title, year: null, category })
+            if (fallback?.poster) base = { ...fallback, year: fallback.year ?? year }
+          }
           const stored = {
             ...base,
             title: base.title || title,

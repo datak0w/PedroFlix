@@ -174,14 +174,10 @@ Los eventos en tiempo real (`downloads`, `player`, `tvs`, `settings`, `notify`) 
 <div align="center">
 
 <a href="https://www.buymeacoffee.com/rastasteady">
-  <img src="https://img.shields.io/badge/Págate%20unas%20cañitas-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Págate unas cañitas">
+  <img src="docs/assets/bmc-button.png" alt="Págate unas cañitas" width="280">
 </a>
 
 </div>
-
-```html
-<script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="rastasteady" data-color="#FFDD00" data-emoji="🍺" data-font="Bree" data-text="Págate unas cañitas" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
-```
 
 ---
 
