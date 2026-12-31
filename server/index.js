@@ -84,7 +84,7 @@ async function qrFor (url) {
   return qrCache.get(url)
 }
 
-const PUBLIC_SETTING_KEYS = ['preferredAudioLang', 'preferredSubtitleLang', 'autoResume', 'defaultTarget', 'ccSize', 'providers']
+const PUBLIC_SETTING_KEYS = ['uiLang', 'preferredAudioLang', 'preferredSubtitleLang', 'autoResume', 'defaultTarget', 'ccSize', 'providers']
 
 function publicSettings () {
   const s = store.data.settings || {}
@@ -106,6 +106,7 @@ app.post('/api/settings', (req, res) => {
   for (const key of PUBLIC_SETTING_KEYS) {
     if (!(key in body)) continue
     if (key === 'autoResume') patch[key] = !!body[key]
+    else if (key === 'uiLang') patch[key] = ['es', 'en', 'it'].includes(body[key]) ? body[key] : current.uiLang || 'es'
     else if (key === 'defaultTarget') patch[key] = ['web', 'local', 'tv'].includes(body[key]) ? body[key] : current.defaultTarget || 'web'
     else if (key === 'ccSize') patch[key] = ['sm', 'md', 'lg'].includes(body[key]) ? body[key] : current.ccSize || 'md'
     else if (key === 'providers') {

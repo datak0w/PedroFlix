@@ -88,7 +88,7 @@ Para actualizar, instala el nuevo APK encima o usa `adb install -r` (conserva aj
 - **Intro PedroFlix** antes de reproducir, desde Inicio y desde Descargas (saltable, con sonido).
 - **Enviar a tu TV por DLNA** desde web o Android, con mando remoto y volumen.
 - **App Android autónoma** (libtorrent4j + ExoPlayer) con almacenamiento en SD preferente, descargas, streaming temporal y Ajustes.
-- **Ajustes** en web y Android: idiomas de audio/subtítulos, tamaño de subtítulos, reanudación automática, borrar historial y fuentes de búsqueda.
+- **Ajustes** en web y Android: idioma de la aplicación (Español / English / Italiano), idiomas de audio/subtítulos, tamaño de subtítulos, reanudación automática, borrar historial y fuentes de búsqueda.
 
 ---
 

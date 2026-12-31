@@ -10,6 +10,7 @@ import { TvPage } from './components/TvPage.jsx'
 import { NowPlayingBar } from './components/NowPlayingBar.jsx'
 import { QrModal } from './components/QrModal.jsx'
 import { Toasts } from './components/Toasts.jsx'
+import { initI18n, setUiLang } from './lib/i18n.js'
 import { SettingsPage } from './components/SettingsPage.jsx'
 
 const IDLE_PLAYER = {
@@ -48,6 +49,7 @@ export default function App () {
   const [tvs, setTvs] = useState([])
   const [info, setInfo] = useState(null)
   const [settings, setSettings] = useState({
+    uiLang: 'es',
     preferredAudioLang: 'auto',
     preferredSubtitleLang: 'off',
     autoResume: true,
@@ -75,6 +77,14 @@ export default function App () {
     if (routeFromHash() !== next) window.location.hash = `#/${next}`
     else setPage(next)
   }, [])
+
+  useEffect(() => {
+    initI18n()
+  }, [])
+
+  useEffect(() => {
+    setUiLang(settings.uiLang || 'es')
+  }, [settings.uiLang])
 
   useEffect(() => {
     const onHash = () => {

@@ -274,6 +274,7 @@ class PlayerActivity : AppCompatActivity() {
             return
         }
         if (rec.paused) TorrentEngine.resume(infoHash)
+        TorrentEngine.prioritizeFile(infoHash, fileIndex)
         val file = rec.files.firstOrNull { it.index == fileIndex }
         if (file == null) {
             showErrorAndFinish("Obteniendo metadatos del torrent… inténtalo de nuevo en unos segundos")

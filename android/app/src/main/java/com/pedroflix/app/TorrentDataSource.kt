@@ -52,10 +52,15 @@ class TorrentDataSource : BaseDataSource(false) {
         if (!streamOnly) {
             TorrentEngine.prioritizeFile(hash, fileIndex)
         } else {
-            try { h.filePriority(fileIndex, Priority.DEFAULT) } catch (_: Throwable) {}
+            try { h.filePriority(fileIndex, Priority.TOP_PRIORITY) } catch (_: Throwable) {}
             val firstP = ((fileOffset + pos) / pieceLength).toInt()
             val lastP = ((fileOffset + pos + 1024L * 1024L - 1) / pieceLength).toInt()
-            updateWindow(h, firstP, lastP)
+            for (p in firstP..lastP) {
+                try {
+                    h.piecePriority(p, Priority.TOP_PRIORITY)
+                    h.setPieceDeadline(p, 1500)
+                } catch (_: Throwable) {}
+            }
         }
 
         val f = TorrentEngine.fullPath(hash, fileIndex) ?: throw IOException("Archivo no disponible")
@@ -64,12 +69,14 @@ class TorrentDataSource : BaseDataSource(false) {
             if (streamOnly) {
                 val firstP = ((fileOffset + pos) / pieceLength).toInt()
                 val lastP = ((fileOffset + pos + 1024L * 1024L - 1) / pieceLength).toInt()
-                updateWindow(h, firstP, lastP)
                 for (p in firstP..lastP) {
-                    try { h.setPieceDeadline(p, 1500) } catch (_: Throwable) {}
+                    try {
+                        h.piecePriority(p, Priority.TOP_PRIORITY)
+                        h.setPieceDeadline(p, 1500)
+                    } catch (_: Throwable) {}
                 }
             }
-            if (System.currentTimeMillis() - waitStart > 45000) {
+            if (System.currentTimeMillis() - waitStart > 90000) {
                 throw IOException("No se pudieron obtener los datos del torrent. Prueba con otra versión.")
             }
             try { Thread.sleep(150) } catch (e: InterruptedException) { throw IOException("Lectura interrumpida", e) }
@@ -94,7 +101,6 @@ class TorrentDataSource : BaseDataSource(false) {
         val h = handle ?: return C.RESULT_END_OF_INPUT
         val firstPiece = ((fileOffset + currentPos) / pieceLength).toInt()
         val lastPiece = ((fileOffset + currentPos + toRead - 1) / pieceLength).toInt()
-        if (streamOnly) updateWindow(h, firstPiece, lastPiece)
         waitForPieces(h, firstPiece, lastPiece)
         val f = raf ?: return C.RESULT_END_OF_INPUT
         try {
@@ -159,14 +165,14 @@ class TorrentDataSource : BaseDataSource(false) {
                     if (!pieces.getBit(p)) {
                         missing = true
                         try {
-                            if (streamOnly) h.piecePriority(p, Priority.TOP_PRIORITY)
+                            h.piecePriority(p, Priority.TOP_PRIORITY)
                             h.setPieceDeadline(p, 1500)
                         } catch (_: Throwable) {}
                     }
                 }
                 if (!missing) return
             }
-            if (System.currentTimeMillis() - started > 45000) {
+            if (System.currentTimeMillis() - started > 300000) {
                 throw IOException("Esperando datos del torrent… inténtalo de nuevo en unos segundos")
             }
             try {
@@ -178,10 +184,6 @@ class TorrentDataSource : BaseDataSource(false) {
     }
 
     override fun close() {
-        if (streamOnly) {
-            clearWindow()
-            try { handle?.filePriority(fileIndex, Priority.IGNORE) } catch (_: Throwable) {}
-        }
         try { raf?.close() } catch (_: Throwable) {}
         raf = null
         handle = null

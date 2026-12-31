@@ -11,6 +11,7 @@ const DEFAULTS = {
     manualTvIp: null,
     samsungTokens: {},
     localVolume: 100,
+    uiLang: 'es',
     preferredAudioLang: 'auto',
     preferredSubtitleLang: 'off',
     autoResume: true,

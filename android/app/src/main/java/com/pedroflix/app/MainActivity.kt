@@ -679,6 +679,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun launchPlayer(rec: DownloadRecord, fileIndex: Int, autoCast: Boolean = false) {
+        TorrentEngine.prioritizeFile(rec.infoHash, fileIndex)
         val intent = Intent(this, PlayerActivity::class.java).apply {
             putExtra(PlayerActivity.EXTRA_HASH, rec.infoHash)
             putExtra(PlayerActivity.EXTRA_FILE_INDEX, fileIndex)

@@ -100,6 +100,28 @@ export function SettingsPage ({ settings, info, addToast, onSave }) {
       </header>
 
       <div className="settings-grid">
+        <section className="card settings-card settings-card-wide">
+          <div className="settings-card-head">
+            <span className="settings-ico"><Icon name="settings" size={18} /></span>
+            <div>
+              <h2>Idioma de la aplicación</h2>
+              <p className="card-sub">Elige el idioma de la interfaz de PedroFlix.</p>
+            </div>
+          </div>
+          <label className="settings-field">
+            <span>Idioma de la aplicación</span>
+            <select
+              value={current.uiLang || 'es'}
+              disabled={saving === 'uiLang'}
+              onChange={(e) => update({ uiLang: e.target.value }, 'Idioma de la aplicación guardado')}
+            >
+              <option value="es">Español (ES)</option>
+              <option value="en">English (EN)</option>
+              <option value="it">Italiano (IT)</option>
+            </select>
+          </label>
+        </section>
+
         <section className="card settings-card">
           <div className="settings-card-head">
             <span className="settings-ico"><Icon name="sliders" size={18} /></span>
