@@ -35,6 +35,29 @@ const NEW_MOVIES = [
   { title: 'The Fantastic Four: First Steps', year: 2025, category: 'movie' }
 ]
 
+const SPANISH_RELEASES = [
+  { title: 'La habitación de al lado', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'El 47', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'La infiltrada', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Segundo premio', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Marco', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Casa en llamas', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Emilia Pérez', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Culpa tuya', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Ocho apellidos marroquís', year: 2023, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Robot Dreams', year: 2023, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'La sociedad de la nieve', year: 2023, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: '20.000 especies de abejas', year: 2023, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Que nadie duerma', year: 2023, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Dune: Part Two', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Deadpool & Wolverine', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Inside Out 2', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Gladiator II', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Nosferatu', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'Wicked', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] },
+  { title: 'The Substance', year: 2024, category: 'movie', lang: 'spa', languages: ['spa'] }
+]
+
 const POPULAR_MOVIES = [
   { title: 'The Shawshank Redemption', year: 1994, category: 'movie' },
   { title: 'The Godfather', year: 1972, category: 'movie' },
@@ -161,6 +184,7 @@ export function getDiscover () {
         items: trending || FALLBACK_TRENDING
       },
       { id: 'new-movies', title: 'Nuevas películas', subtitle: 'Estrenos recientes', items: NEW_MOVIES },
+      { id: 'spanish-releases', title: 'Estrenos en castellano', subtitle: 'Últimos estrenos en español', items: SPANISH_RELEASES },
       { id: 'popular-movies', title: 'Películas populares', subtitle: 'Imprescindibles', items: POPULAR_MOVIES },
       { id: 'popular-series', title: 'Series populares', subtitle: 'Series que todo el mundo ve', items: POPULAR_SERIES }
     ]

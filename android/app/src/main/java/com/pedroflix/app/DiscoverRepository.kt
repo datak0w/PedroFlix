@@ -15,7 +15,8 @@ data class DiscoverItem(
     val year: Int?,
     val category: String,
     val seeders: Int? = null,
-    val languages: List<String> = emptyList()
+    val languages: List<String> = emptyList(),
+    val lang: String? = null
 )
 
 data class DiscoverSection(
@@ -63,6 +64,29 @@ object DiscoverRepository {
         DiscoverItem("Avatar: Fire and Ash", 2025, "movie"),
         DiscoverItem("Wicked: For Good", 2025, "movie"),
         DiscoverItem("The Fantastic Four: First Steps", 2025, "movie")
+    )
+
+    private val spanishReleases = listOf(
+        DiscoverItem("La habitación de al lado", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("El 47", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("La infiltrada", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Segundo premio", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Marco", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Casa en llamas", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Emilia Pérez", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Culpa tuya", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Ocho apellidos marroquís", 2023, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Robot Dreams", 2023, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("La sociedad de la nieve", 2023, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("20.000 especies de abejas", 2023, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Que nadie duerma", 2023, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Dune: Part Two", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Deadpool & Wolverine", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Inside Out 2", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Gladiator II", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Nosferatu", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("Wicked", 2024, "movie", languages = listOf("spa"), lang = "spa"),
+        DiscoverItem("The Substance", 2024, "movie", languages = listOf("spa"), lang = "spa")
     )
 
     private val popularMovies = listOf(
@@ -174,6 +198,7 @@ object DiscoverRepository {
             val sections = listOf(
                 DiscoverSection("trending", "Tendencias", "Torrents populares ahora mismo", trending),
                 DiscoverSection("new-movies", "Nuevas películas", "Estrenos recientes", newMovies),
+                DiscoverSection("spanish-releases", "Estrenos en castellano", "Últimos estrenos en español", spanishReleases),
                 DiscoverSection("popular-movies", "Películas populares", "Imprescindibles", popularMovies),
                 DiscoverSection("popular-series", "Series populares", "Series que todo el mundo ve", popularSeries)
             )

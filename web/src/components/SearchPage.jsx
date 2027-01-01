@@ -149,7 +149,7 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
     return () => { alive = false }
   }, [])
 
-  const doSearch = async (query) => {
+  const doSearch = async (query, langOverride = null) => {
     const text = String(query ?? q).trim()
     if (!text) {
       inputRef.current?.focus()
@@ -164,7 +164,7 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
     window.scrollTo({ top: 0, behavior: 'smooth' })
     try {
       const providers = Array.isArray(settings?.providers) && settings.providers.length ? settings.providers : null
-      const lang = settings?.searchLang && settings.searchLang !== 'all' ? settings.searchLang : 'all'
+      const lang = langOverride || (settings?.searchLang && settings.searchLang !== 'all' ? settings.searchLang : 'all')
       const out = await api.search({ q: text, providers, lang })
       if (id !== searchIdRef.current) return
       setResults(out.results || [])
@@ -480,7 +480,7 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
                   <SuggestionCard
                     key={`${section.id}:${item.title}:${item.year || ''}`}
                     item={item}
-                    onOpen={(it) => doSearch(it.title)}
+                    onOpen={(it) => doSearch(it.title, it.lang || null)}
                   />
                 ))}
               </div>

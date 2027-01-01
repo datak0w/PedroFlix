@@ -46,7 +46,8 @@ class DownloadsAdapter(
             "downloading" -> "Descargando · ${pct}% · ${MediaUtils.formatSpeed(state.speed)} · ${state.peers} pares"
             else -> state.status
         }
-        holder.status.text = statusText
+        val flagText = MediaUtils.flagsForLanguages(MediaUtils.detectLanguages(rec.name + " " + rec.files.joinToString(" ") { it.name }))
+        holder.status.text = (if (flagText.isNotBlank()) "$flagText · " else "") + statusText
         holder.progress.progress = if (rec.completed) 1000 else (state.progress.coerceIn(0f, 1f) * 1000).toInt()
 
         holder.btnPause.visibility = if (rec.completed) View.GONE else View.VISIBLE

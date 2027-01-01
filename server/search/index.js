@@ -63,7 +63,23 @@ export async function searchAll (query, { category = 'all', providers = null, la
   }
 
   if (lang && lang !== 'all') {
-    results = results.filter((r) => Array.isArray(r.languages) && r.languages.includes(lang))
+    const target = String(lang)
+    const langsOf = (r) => Array.isArray(r.languages) ? r.languages : []
+    const matches = (r, allowUntagged = false) => {
+      const ls = langsOf(r)
+      if (ls.includes(target)) return true
+      if (ls.includes('mul')) return true
+      if (target === 'spa' && ls.includes('lat')) return true
+      if (target === 'lat' && ls.includes('spa') && ls.includes('lat')) return true
+      if (allowUntagged && ls.length === 0) return true
+      return false
+    }
+    let filtered = results.filter((r) => matches(r, target === 'eng'))
+    if (!filtered.length) {
+      // Si el idioma no aparece etiquetado en ningún torrent, incluye los no etiquetados
+      filtered = results.filter((r) => langsOf(r).length === 0)
+    }
+    results = filtered
   }
   results = results.slice(0, 160)
 

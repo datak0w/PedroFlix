@@ -82,7 +82,7 @@ Para actualizar, instala el nuevo APK encima o usa `adb install -r` (conserva aj
 ## ✨ Qué incluye
 
 - **Búsqueda multi-fuente** (TPB, Torrents CSV, Nyaa) agrupada por título con carátulas IMDb/TMDB/TVmaze/Kitsu/iTunes, **banderas de idiomas** por torrent y filtro por idioma.
-- **Descubrimiento**: secciones de **Tendencias**, **Nuevas películas**, **Películas populares** y **Series populares** en Inicio.
+- **Descubrimiento**: secciones de **Tendencias**, **Nuevas películas**, **Estrenos en castellano**, **Películas populares** y **Series populares** en Inicio.
 - **Streaming secuencial** con WebTorrent, sin esperar a que termine la descarga.
 - **Reproductor web** con audio/subtítulos externos e incrustados, HLS con ffmpeg, pantalla completa y control remoto.
 - **Reanudar donde lo dejaste** persistente (web y Android).

@@ -173,7 +173,10 @@ object MediaUtils {
     }
 
     fun flagForLanguage(code: String): String = LANG_FLAGS[code] ?: ""
-    fun flagsForLanguages(codes: List<String>): String = codes.mapNotNull { LANG_FLAGS[it] }.joinToString(" ")
+    fun flagsForLanguages(codes: List<String>, fallback: Boolean = true): String {
+        val flags = codes.mapNotNull { LANG_FLAGS[it] }
+        return if (flags.isEmpty()) { if (fallback) "🌐" else "" } else flags.joinToString(" ")
+    }
 
     fun normalizeTitleKey(value: String): String {
         val norm = Normalizer.normalize(value, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")

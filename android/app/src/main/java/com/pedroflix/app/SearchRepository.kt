@@ -20,7 +20,7 @@ object SearchRepository {
 
     private val CATEGORY_PRIORITY = mapOf("movie" to 4, "anime" to 3, "tv" to 2, "audio" to 1, "other" to 0)
 
-    fun search(query: String, callback: (groups: List<ResultGroup>, errors: List<String>) -> Unit) {
+    fun search(query: String, langOverride: String? = null, callback: (groups: List<ResultGroup>, errors: List<String>) -> Unit) {
         val q = query.trim()
         if (q.isEmpty()) {
             callback(emptyList(), emptyList())
@@ -52,7 +52,7 @@ object SearchRepository {
             submit("torrents-csv") { fetchTorrentsCsv(q) }
             submit("nyaa") { fetchNyaa(q) }
             latch.await(15, TimeUnit.SECONDS)
-            val grouped = groupResults(synchronized(lock) { merged.values.toList().take(160) })
+            val grouped = groupResults(synchronized(lock) { merged.values.toList().take(160) }, langOverride)
             main.post { callback(grouped, errors.toList()) }
         }
     }
@@ -200,12 +200,23 @@ object SearchRepository {
         return s
     }
 
-    private fun groupResults(rawList: List<TorrentResult>): List<ResultGroup> {
+    private fun groupResults(rawList: List<TorrentResult>, langOverride: String? = null): List<ResultGroup> {
         if (rawList.isEmpty()) return emptyList()
-        val langFilter = Prefs.downloadLang
-        val prepared = ArrayList<TorrentResult>(rawList.size)
-        for (r in rawList) {
-            if (langFilter != "all" && !MediaUtils.detectLanguages(r.name).contains(langFilter)) continue
+        val langFilter = langOverride ?: Prefs.downloadLang
+        var source = rawList
+        if (langFilter != "all") {
+            val matches = { r: TorrentResult, allowUntagged: Boolean ->
+                val ls = MediaUtils.detectLanguages(r.name)
+                ls.contains(langFilter) || ls.contains("mul") ||
+                    (langFilter == "spa" && ls.contains("lat")) ||
+                    (allowUntagged && ls.isEmpty())
+            }
+            var filtered = source.filter { matches(it, langFilter == "eng") }
+            if (filtered.isEmpty()) filtered = source.filter { MediaUtils.detectLanguages(it.name).isEmpty() }
+            source = filtered
+        }
+        val prepared = ArrayList<TorrentResult>(source.size)
+        for (r in source) {
             val parsed = try { MediaUtils.parseReleaseName(r.name) } catch (e: Throwable) { ParsedRelease(r.name, null, null, null) }
             val clean = parsed.title.ifBlank { r.name }
             prepared.add(r.copy(cleanTitle = clean, year = parsed.year))

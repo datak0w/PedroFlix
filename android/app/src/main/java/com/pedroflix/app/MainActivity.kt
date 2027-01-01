@@ -241,7 +241,7 @@ class MainActivity : AppCompatActivity() {
                     setOnClickListener {
                         searchInput.setText(item.title)
                         hideKeyboard()
-                        doSearch()
+                        doSearch(item.lang)
                     }
                 }
                 val iv = ImageView(this).apply {
@@ -271,7 +271,7 @@ class MainActivity : AppCompatActivity() {
                         if (item.year != null) append(item.year).append(" · ")
                         append(MediaUtils.categoryLabel(item.category))
                     }
-                    val flags = MediaUtils.flagsForLanguages(item.languages)
+                    val flags = MediaUtils.flagsForLanguages(item.languages, false)
                     if (flags.isNotBlank()) append(" ").append(flags)
                 }
                 card.addView(TextView(this).apply {
@@ -493,7 +493,7 @@ class MainActivity : AppCompatActivity() {
         searchInput.clearFocus()
     }
 
-    private fun doSearch() {
+    private fun doSearch(langOverride: String? = null) {
         val q = searchInput.text.toString().trim()
         if (q.isEmpty()) {
             Toast.makeText(this, "Escribe algo para buscar", Toast.LENGTH_SHORT).show()
@@ -507,7 +507,7 @@ class MainActivity : AppCompatActivity() {
         searchButton.alpha = 0.5f
         searchButton.isClickable = false
         searchAdapter.submit(emptyList())
-        SearchRepository.search(q) { grouped, errors ->
+        SearchRepository.search(q, langOverride) { grouped, errors ->
             searchProgress.visibility = View.GONE
             searchButton.alpha = 1f
             searchButton.isClickable = true
@@ -607,9 +607,10 @@ class MainActivity : AppCompatActivity() {
                 setTextColor(Color.parseColor("#EAEAEA"))
                 maxLines = 3
             }
+            val flagText = MediaUtils.flagsForLanguages(MediaUtils.detectLanguages(r.name))
             val meta = TextView(this).apply {
-                text = MediaUtils.formatBytes(r.size) + " · " + r.seeders + " seeds · " + r.leechers + " leechers · " + providerLabel(r.provider)
-                textSize = 11f
+                text = (if (flagText.isNotBlank()) "$flagText · " else "") + MediaUtils.formatBytes(r.size) + " · " + r.seeders + " seeds · " + r.leechers + " leechers · " + providerLabel(r.provider)
+                textSize = 12f
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.pf_muted))
                 setPadding(0, dp(4), 0, dp(8))
             }

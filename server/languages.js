@@ -31,10 +31,10 @@ export const LANGUAGE_META = {
 export const LANGUAGE_OPTIONS = Object.entries(LANGUAGE_META).map(([value, meta]) => ({ value, label: meta.label, flag: meta.flag }))
 
 const WORD_ALIASES = {
-  spa: ['spanish', 'espanol', 'español', 'castellano', 'castilian', 'spa'],
+  spa: ['spanish', 'espanol', 'español', 'castellano', 'castilian', 'spa', 'esp'],
   lat: ['latino', 'latam', 'latin spanish', 'spanish latino'],
-  eng: ['english', 'ingles', 'inglés', 'eng', 'sdh'],
-  ita: ['italian', 'italiano', 'ita'],
+  eng: ['english', 'ingles', 'inglés', 'eng', 'ing', 'sdh'],
+  ita: ['italian', 'italiano', 'ita', 'ital'],
   fra: ['french', 'francais', 'français', 'frances', 'francés', 'fra', 'fre'],
   deu: ['german', 'deutsch', 'aleman', 'alemán', 'deu', 'ger'],
   por: ['portuguese', 'portugues', 'português', 'portugués', 'por', 'pob', 'brazilian'],
@@ -69,10 +69,12 @@ const SHORT_CODES = {
 const ORDER = Object.keys(LANGUAGE_META)
 
 function normalize (text) {
-  return String(text || '')
+  let s = String(text || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+  s = s.replace(/\b(sub(?:s|titles?|titulado)?)[\s._-]*(esp|spa|es|eng|en|ing|ita|it|ital|fra|fr|deu|ger|de|por|pt|rus|ru)\b/g, '$1 $2')
+  return s
     .replace(/[._\-/\\[\](){}|,+:;]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -112,7 +114,7 @@ export function detectLanguages (...texts) {
   // Detección explícita de español latino
   if (/\b(latino|latam|latin spanish)\b/i.test(norm)) found.add('lat')
   // Multi/dual sin idiomas explícitos
-  if (!found.size && /\b(multi|multilenguaje|dual audio|dual audio|dual)\b/i.test(norm)) found.add('mul')
+  if (/\b(multi|multilenguaje|multisub|dual audio|dual)\b/i.test(norm) && found.size === 0) found.add('mul')
   return ORDER.filter((c) => found.has(c))
 }
 

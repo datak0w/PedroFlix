@@ -28,14 +28,19 @@ class SearchAdapter(private val onClick: (ResultGroup) -> Unit) :
     override fun onBindViewHolder(holder: VH, position: Int) {
         val group = items[position]
         holder.title.text = group.title
+        val flagsText = MediaUtils.flagsForLanguages(group.languages.toList())
+        if (flagsText.isBlank()) {
+            holder.flags.visibility = View.GONE
+        } else {
+            holder.flags.text = flagsText
+            holder.flags.visibility = View.VISIBLE
+        }
         val versions = group.releases.size
         val year = group.year
         holder.meta.text = buildString {
             if (year != null && year > 0) append(year).append(" · ")
             append(group.seeds).append(" seeds · ")
             append(versions).append(if (versions == 1) " versión" else " versiones")
-            val flags = MediaUtils.flagsForLanguages(group.languages.toList())
-            if (flags.isNotBlank()) append(" ").append(flags)
         }
         if (artworkCache.containsKey(group.key)) {
             ImageLoader.load(artworkCache[group.key]?.poster, holder.poster)
@@ -54,5 +59,6 @@ class SearchAdapter(private val onClick: (ResultGroup) -> Unit) :
         val poster: ImageView = view.findViewById(R.id.poster)
         val title: TextView = view.findViewById(R.id.title)
         val meta: TextView = view.findViewById(R.id.meta)
+        val flags: TextView = view.findViewById(R.id.flags)
     }
 }
