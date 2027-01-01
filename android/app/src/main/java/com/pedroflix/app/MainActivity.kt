@@ -21,6 +21,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -42,6 +43,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var searchProgress: View
     private lateinit var searchStatus: TextView
     private lateinit var searchResults: androidx.recyclerview.widget.RecyclerView
+    private lateinit var discoverScroll: ScrollView
+    private lateinit var discoverContainer: LinearLayout
     private lateinit var downloadsList: androidx.recyclerview.widget.RecyclerView
     private lateinit var downloadsEmpty: View
     private lateinit var downloadsSummary: TextView
@@ -77,6 +80,7 @@ class MainActivity : AppCompatActivity() {
         setupSearch()
         setupSuggestions()
         setupNav()
+        loadDiscover()
         switchTab("search")
         requestNotificationPermission()
     }
@@ -101,6 +105,8 @@ class MainActivity : AppCompatActivity() {
         searchProgress = findViewById(R.id.searchProgress)
         searchStatus = findViewById(R.id.searchStatus)
         searchResults = findViewById(R.id.searchResults)
+        discoverScroll = findViewById(R.id.discoverScroll)
+        discoverContainer = findViewById(R.id.discoverContainer)
         downloadsList = findViewById(R.id.downloadsList)
         downloadsEmpty = findViewById(R.id.downloadsEmpty)
         downloadsSummary = findViewById(R.id.downloadsSummary)
@@ -165,9 +171,123 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupNav() {
-        navSearch.setOnClickListener { switchTab("search") }
+        navSearch.setOnClickListener {
+            if (currentTab == "search" && searchResults.visibility == View.VISIBLE) {
+                searchInput.setText("")
+                hideKeyboard()
+                showDiscover()
+            } else {
+                switchTab("search")
+            }
+        }
         navDownloads.setOnClickListener { switchTab("downloads") }
         navSettings.setOnClickListener { switchTab("settings") }
+    }
+
+    private fun showDiscover() {
+        searchProgress.visibility = View.GONE
+        searchStatus.visibility = View.GONE
+        searchButton.alpha = 1f
+        searchButton.isClickable = true
+        groups = emptyList()
+        searchAdapter.submit(emptyList())
+        searchResults.visibility = View.GONE
+        discoverScroll.visibility = View.VISIBLE
+    }
+
+    private fun loadDiscover() {
+        DiscoverRepository.load { sections ->
+            if (!isFinishing) renderDiscover(sections)
+        }
+    }
+
+    private fun renderDiscover(sections: List<DiscoverSection>) {
+        discoverContainer.removeAllViews()
+        for (section in sections) {
+            val head = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(4), dp(14), dp(4), dp(6))
+            }
+            head.addView(TextView(this).apply {
+                text = section.title
+                textSize = 18f
+                setTextColor(Color.WHITE)
+                setTypeface(null, Typeface.BOLD)
+            })
+            if (section.subtitle.isNotBlank()) {
+                head.addView(TextView(this).apply {
+                    text = section.subtitle
+                    textSize = 11f
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.pf_muted))
+                    setPadding(0, dp(2), 0, 0)
+                })
+            }
+            discoverContainer.addView(head)
+
+            val hscroll = HorizontalScrollView(this).apply {
+                isHorizontalScrollBarEnabled = false
+                clipToPadding = false
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(2), dp(4), dp(2), dp(8))
+            }
+            hscroll.addView(row)
+            for (item in section.items) {
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        searchInput.setText(item.title)
+                        hideKeyboard()
+                        doSearch()
+                    }
+                }
+                val iv = ImageView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(166))
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    setBackgroundResource(R.drawable.bg_poster)
+                    contentDescription = item.title
+                }
+                ImageLoader.load(null, iv)
+                ArtworkRepository.get(item.title, item.year, item.category) { art ->
+                    ImageLoader.load(art?.poster, iv)
+                }
+                card.addView(iv)
+                card.addView(TextView(this).apply {
+                    text = item.title
+                    textSize = 12f
+                    setTextColor(Color.WHITE)
+                    setTypeface(null, Typeface.BOLD)
+                    maxLines = 2
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding(0, dp(5), 0, 0)
+                })
+                val meta = buildString {
+                    val seed = item.seeders ?: 0
+                    if (seed > 0) append("$seed seeds")
+                    else {
+                        if (item.year != null) append(item.year).append(" · ")
+                        append(MediaUtils.categoryLabel(item.category))
+                    }
+                    val flags = MediaUtils.flagsForLanguages(item.languages)
+                    if (flags.isNotBlank()) append(" ").append(flags)
+                }
+                card.addView(TextView(this).apply {
+                    text = meta
+                    textSize = 10f
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.pf_muted))
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding(0, dp(2), 0, 0)
+                })
+                val lp = LinearLayout.LayoutParams(dp(112), LinearLayout.LayoutParams.WRAP_CONTENT)
+                lp.marginEnd = dp(10)
+                row.addView(card, lp)
+            }
+            discoverContainer.addView(hscroll)
+        }
     }
 
     private fun switchTab(tab: String) {
@@ -262,6 +382,17 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Idioma de subtítulos guardado", Toast.LENGTH_SHORT).show()
             }
         }
+        val dlValue = if (Prefs.downloadLang == "all") "Todos los idiomas" else {
+            val fl = MediaUtils.flagForLanguage(Prefs.downloadLang)
+            (if (fl.isNotBlank()) "$fl " else "") + Prefs.languageLabel(Prefs.downloadLang)
+        }
+        row("Idioma preferido para descargas", "Filtra los torrents de búsqueda por idioma.", dlValue) {
+            showLanguagePicker("Idioma preferido para descargas", Prefs.downloadLang, includeAuto = false, includeOff = false, includeAll = true) { code ->
+                Prefs.downloadLang = code
+                renderSettings()
+                Toast.makeText(this, "Idioma de descargas guardado", Toast.LENGTH_SHORT).show()
+            }
+        }
 
         section("REPRODUCCIÓN")
         row(
@@ -283,8 +414,9 @@ class MainActivity : AppCompatActivity() {
         row("Versión", "PedroFlix para Android", BuildConfig.VERSION_NAME)
     }
 
-    private fun showLanguagePicker(title: String, current: String, includeAuto: Boolean, includeOff: Boolean, onPick: (String) -> Unit) {
+    private fun showLanguagePicker(title: String, current: String, includeAuto: Boolean, includeOff: Boolean, includeAll: Boolean = false, onPick: (String) -> Unit) {
         val options = ArrayList<Pair<String, String>>()
+        if (includeAll) options.add("all" to "Todos los idiomas")
         if (includeAuto) options.add("auto" to "Automático (pista original)")
         if (includeOff) options.add("off" to "Desactivados")
         options.addAll(Prefs.LANGUAGES)
@@ -368,6 +500,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         hideKeyboard()
+        discoverScroll.visibility = View.GONE
+        searchResults.visibility = View.VISIBLE
         searchProgress.visibility = View.VISIBLE
         searchStatus.visibility = View.GONE
         searchButton.alpha = 0.5f

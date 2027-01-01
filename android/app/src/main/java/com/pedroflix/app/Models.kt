@@ -21,7 +21,8 @@ data class ResultGroup(
     var year: Int?,
     var category: String,
     val releases: MutableList<TorrentResult> = mutableListOf(),
-    var seeds: Int = 0
+    var seeds: Int = 0,
+    val languages: MutableSet<String> = linkedSetOf()
 )
 
 data class ParsedRelease(

@@ -35,7 +35,7 @@ object MediaUtils {
     private val MEDIA_EXTS = VIDEO_EXTS + AUDIO_EXTS + setOf("iso", "zip", "rar")
 
     private val LANG_ALIASES = mapOf(
-        "spa" to listOf("spa", "es", "esp", "spanish", "espanol", "castellano"),
+        "spa" to listOf("spa", "es", "esp", "spanish", "espanol", "español", "castellano", "castilian"),
         "eng" to listOf("eng", "en", "english", "ingles", "sdh"),
         "por" to listOf("por", "pt", "portuguese", "portugues", "pob", "brazilian"),
         "fra" to listOf("fra", "fre", "fr", "french", "frances"),
@@ -50,7 +50,7 @@ object MediaUtils {
         "cat" to listOf("cat", "ca", "catalan"),
         "eus" to listOf("eus", "baq", "eu", "basque", "euskera", "vasco"),
         "glg" to listOf("glg", "gl", "galician", "gallego"),
-        "lat" to listOf("lat", "latino", "latam"),
+        "lat" to listOf("lat", "latino", "latam", "latin spanish"),
         "nld" to listOf("nld", "dut", "nl", "dutch", "neerlandes", "holandes"),
         "swe" to listOf("swe", "sv", "swedish", "sueco"),
         "nor" to listOf("nor", "no", "norwegian", "noruego"),
@@ -113,6 +113,67 @@ object MediaUtils {
         return Regex("\\bsample\\b", RegexOption.IGNORE_CASE).containsMatchIn(base) ||
             Regex("^sample[-_.]", RegexOption.IGNORE_CASE).containsMatchIn(base)
     }
+
+    private val LANG_FLAGS = mapOf(
+        "spa" to "🇪🇸", "lat" to "🇲🇽", "eng" to "🇬🇧", "ita" to "🇮🇹", "fra" to "🇫🇷",
+        "deu" to "🇩🇪", "por" to "🇵🇹", "rus" to "🇷🇺", "jpn" to "🇯🇵", "kor" to "🇰🇷",
+        "zho" to "🇨🇳", "ara" to "🇸🇦", "hin" to "🇮🇳", "tur" to "🇹🇷", "pol" to "🇵🇱",
+        "nld" to "🇳🇱", "swe" to "🇸🇪", "nor" to "🇳🇴", "dan" to "🇩🇰", "fin" to "🇫🇮",
+        "ell" to "🇬🇷", "heb" to "🇮🇱", "ukr" to "🇺🇦", "cat" to "🏳️", "eus" to "🏳️",
+        "glg" to "🏳️", "mul" to "🌐"
+    )
+
+    private val SHORT_LANG_CODES = mapOf(
+        "es" to "spa", "en" to "eng", "it" to "ita", "fr" to "fra", "de" to "deu", "ge" to "deu",
+        "pt" to "por", "ru" to "rus", "ja" to "jpn", "ko" to "kor", "zh" to "zho", "ar" to "ara",
+        "hi" to "hin", "tr" to "tur", "pl" to "pol", "nl" to "nld", "sv" to "swe", "no" to "nor",
+        "da" to "dan", "fi" to "fin", "el" to "ell", "he" to "heb", "uk" to "ukr", "ca" to "cat",
+        "eu" to "eus", "gl" to "glg"
+    )
+
+    private val LANG_ORDER = LANG_ALIASES.keys.toList()
+
+    fun detectLanguages(text: String): List<String> {
+        if (text.isBlank()) return emptyList()
+        val norm = Normalizer.normalize(text, Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+            .lowercase(Locale.US)
+            .replace(Regex("[._\\-/\\\\\\[\\](){}|,+:;]+"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        if (norm.isEmpty()) return emptyList()
+        val tokens = norm.split(' ').filter { it.isNotEmpty() }
+        val tokenSet = tokens.toSet()
+        val found = LinkedHashSet<String>()
+        for ((canon, aliases) in LANG_ALIASES) {
+            for (a in aliases) {
+                val alias = Normalizer.normalize(a, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase(Locale.US)
+                if (alias.contains(' ')) {
+                    if (norm.contains(alias)) { found.add(canon); break }
+                } else if (alias.length <= 2) {
+                    val upper = Regex("(?:^|[^A-Za-z])" + alias.uppercase(Locale.US) + "(?:$|[^A-Za-z])").containsMatchIn(text)
+                    val bracket = Regex("[\\[\\(._-]" + Regex.escape(alias) + "(?:[\\]\\)\\._-]|$)", RegexOption.IGNORE_CASE).containsMatchIn(text)
+                    if (upper || bracket) { found.add(canon); break }
+                } else if (tokenSet.contains(alias)) {
+                    found.add(canon); break
+                }
+            }
+        }
+        val shortTokens = Regex("[A-Za-z]+").findAll(text).map { it.value }.filter { it.length == 2 && SHORT_LANG_CODES.containsKey(it.lowercase(Locale.US)) && (it == it.uppercase(Locale.US) || Regex("^[A-Z][a-z]$").matches(it)) }.toList()
+        if (shortTokens.size >= 2) {
+            for (t in shortTokens) SHORT_LANG_CODES[t.lowercase(Locale.US)]?.let { found.add(it) }
+        }
+        if (!found.isEmpty()) {
+            if (Regex("\\b(latino|latam|latin spanish)\\b", RegexOption.IGNORE_CASE).containsMatchIn(norm)) found.add("lat")
+            if (found.size > 1) found.remove("lat").also { if (norm.contains("latino") || norm.contains("latam")) found.add("lat") }
+        } else if (Regex("\\b(multi|multilenguaje|dual)\\b", RegexOption.IGNORE_CASE).containsMatchIn(norm)) {
+            found.add("mul")
+        }
+        return LANG_ORDER.filter { found.contains(it) }
+    }
+
+    fun flagForLanguage(code: String): String = LANG_FLAGS[code] ?: ""
+    fun flagsForLanguages(codes: List<String>): String = codes.mapNotNull { LANG_FLAGS[it] }.joinToString(" ")
 
     fun normalizeTitleKey(value: String): String {
         val norm = Normalizer.normalize(value, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")

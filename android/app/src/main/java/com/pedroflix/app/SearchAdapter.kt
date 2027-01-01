@@ -34,6 +34,8 @@ class SearchAdapter(private val onClick: (ResultGroup) -> Unit) :
             if (year != null && year > 0) append(year).append(" · ")
             append(group.seeds).append(" seeds · ")
             append(versions).append(if (versions == 1) " versión" else " versiones")
+            val flags = MediaUtils.flagsForLanguages(group.languages.toList())
+            if (flags.isNotBlank()) append(" ").append(flags)
         }
         if (artworkCache.containsKey(group.key)) {
             ImageLoader.load(artworkCache[group.key]?.poster, holder.poster)

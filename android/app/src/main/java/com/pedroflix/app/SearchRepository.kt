@@ -202,8 +202,10 @@ object SearchRepository {
 
     private fun groupResults(rawList: List<TorrentResult>): List<ResultGroup> {
         if (rawList.isEmpty()) return emptyList()
+        val langFilter = Prefs.downloadLang
         val prepared = ArrayList<TorrentResult>(rawList.size)
         for (r in rawList) {
+            if (langFilter != "all" && !MediaUtils.detectLanguages(r.name).contains(langFilter)) continue
             val parsed = try { MediaUtils.parseReleaseName(r.name) } catch (e: Throwable) { ParsedRelease(r.name, null, null, null) }
             val clean = parsed.title.ifBlank { r.name }
             prepared.add(r.copy(cleanTitle = clean, year = parsed.year))
@@ -237,6 +239,7 @@ object SearchRepository {
                 )
             }
             group.releases.add(r)
+            group.languages.addAll(MediaUtils.detectLanguages(r.name))
             group.seeds = maxOf(group.seeds, r.seeders)
             if (group.year == null && r.year != null) group.year = r.year
             if ((CATEGORY_PRIORITY[r.category] ?: 0) > (CATEGORY_PRIORITY[group.category] ?: 0)) group.category = r.category

@@ -56,6 +56,10 @@ object Prefs {
         get() = settings().getBoolean("autoResume", true)
         set(v) { settings().edit().putBoolean("autoResume", v).apply() }
 
+    var downloadLang: String
+        get() = settings().getString("downloadLang", "all") ?: "all"
+        set(v) { settings().edit().putString("downloadLang", v).apply() }
+
     fun languageLabel(code: String?): String {
         if (code == null || code.isEmpty() || code == "auto" || code == "off") return ""
         return LANGUAGES.firstOrNull { it.first == code }?.second ?: MediaUtils.languageLabel(code)
