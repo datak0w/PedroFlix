@@ -2368,3 +2368,12 @@ video.video::cue {
   .library-footer { justify-content: stretch; }
   .library-footer .btn { width: 100%; }
 }
+
+/* ---------- Language flags / discover shelves ---------- */
+.lang-flags { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; line-height: 1; }
+.lang-flag { font-size: 0.88rem; line-height: 1; }
+.title-card-info span .lang-flags,
+.shelf-meta .lang-flags { margin-left: 4px; }
+.shelf-meta { display: flex; align-items: center; gap: 5px; }
+.section-head-title { display: flex; flex-direction: column; gap: 2px; }
+.section-sub { font-size: 0.76rem; color: var(--muted); }

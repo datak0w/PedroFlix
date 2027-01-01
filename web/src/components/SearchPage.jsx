@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api.js'
 import { Icon, Spinner } from '../lib/icons.jsx'
 import { CATEGORY_LABELS, formatBytes } from '../lib/format.js'
@@ -7,6 +7,7 @@ import { useInView } from '../lib/useInView.js'
 import { Poster } from './Poster.jsx'
 import { TitleModal } from './TitleModal.jsx'
 import { LibraryModal } from './LibraryModal.jsx'
+import { LangFlags } from './LangFlags.jsx'
 
 const SUGGESTIONS = ['Sintel', 'Big Buck Bunny', 'Tears of Steel', 'Ubuntu', 'Arch Linux', 'Blender Open Movies']
 const CATEGORIES = ['all', 'movie', 'tv', 'anime', 'audio', 'other']
@@ -28,6 +29,7 @@ function TitleCard ({ group, downloadsByHash, onOpen }) {
   const art = useArtwork({ title: group.title, year: group.year, category: group.category, enabled: inView })
   const owned = group.releases.some((r) => downloadsByHash.has(r.infoHash))
   const best = group.releases[0]
+  const languages = [...new Set(group.releases.flatMap((r) => r.languages || []))]
   return (
     <button ref={ref} className="title-card" onClick={() => onOpen(group)} title={`${group.title} — ${group.releases.length} versiones`}>
       <div className="title-card-poster">
@@ -41,7 +43,7 @@ function TitleCard ({ group, downloadsByHash, onOpen }) {
       </div>
       <div className="title-card-info">
         <strong title={group.title}>{group.title}</strong>
-        <span>{group.year ? `${group.year} · ` : ''}{best?.seeders || 0} seeds</span>
+        <span>{group.year ? `${group.year} · ` : ''}{best?.seeders || 0} seeds <LangFlags codes={languages} /></span>
       </div>
     </button>
   )
@@ -63,6 +65,28 @@ function LibraryCard ({ download, onOpen }) {
       <strong title={download.name}>{download.name}</strong>
       <span className="shelf-meta">
         {download.completed ? 'Listo para ver' : download.status === 'paused' ? `En pausa · ${pct}%` : `Descargando · ${pct}%`}
+        <LangFlags codes={download.languages} />
+      </span>
+    </button>
+  )
+}
+
+function SuggestionCard ({ item, onOpen }) {
+  const [ref, inView] = useInView('300px')
+  const art = useArtwork({ title: item.title, year: item.year, category: item.category, enabled: inView })
+  const meta = item.seeders
+    ? `${item.seeders} seeds`
+    : `${item.year ? `${item.year} · ` : ''}${CATEGORY_LABELS[item.category] || ''}`
+  return (
+    <button ref={ref} className="shelf-card" onClick={() => onOpen(item)} title={item.title}>
+      <div className="shelf-poster">
+        <Poster art={inView ? art : undefined} title={item.title} category={item.category} />
+        <span className="shelf-play"><Icon name="play" size={20} /></span>
+      </div>
+      <strong title={item.title}>{item.title}</strong>
+      <span className="shelf-meta">
+        {meta}
+        <LangFlags codes={item.languages} />
       </span>
     </button>
   )
@@ -80,6 +104,7 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
   const [magnetBusy, setMagnetBusy] = useState(false)
   const [selected, setSelected] = useState(null)
   const [librarySelectedId, setLibrarySelectedId] = useState(null)
+  const [discoverSections, setDiscoverSections] = useState([])
   const inputRef = useRef(null)
   const searchIdRef = useRef(0)
 
@@ -113,6 +138,17 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
     enabled: !searched
   })
 
+  useEffect(() => {
+    let alive = true
+    api.discover()
+      .then((out) => {
+        if (!alive) return
+        if (Array.isArray(out?.sections)) setDiscoverSections(out.sections)
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [])
+
   const doSearch = async (query) => {
     const text = String(query ?? q).trim()
     if (!text) {
@@ -128,7 +164,8 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
     window.scrollTo({ top: 0, behavior: 'smooth' })
     try {
       const providers = Array.isArray(settings?.providers) && settings.providers.length ? settings.providers : null
-      const out = await api.search({ q: text, providers })
+      const lang = settings?.searchLang && settings.searchLang !== 'all' ? settings.searchLang : 'all'
+      const out = await api.search({ q: text, providers, lang })
       if (id !== searchIdRef.current) return
       setResults(out.results || [])
       setErrors(out.errors || [])
@@ -429,6 +466,26 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
               </div>
             </section>
           )}
+
+          {discoverSections.map((section) => (
+            <section className="home-section shelf-section" key={section.id}>
+              <div className="section-head">
+                <div className="section-head-title">
+                  <h2>{section.title}</h2>
+                  {section.subtitle ? <span className="section-sub">{section.subtitle}</span> : null}
+                </div>
+              </div>
+              <div className="shelf-row">
+                {(section.items || []).map((item) => (
+                  <SuggestionCard
+                    key={`${section.id}:${item.title}:${item.year || ''}`}
+                    item={item}
+                    onOpen={(it) => doSearch(it.title)}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
 
           <div className="home-features">
             <div className="home-feature">

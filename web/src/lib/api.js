@@ -26,11 +26,13 @@ async function request (path, opts = {}) {
 
 export const api = {
   info: () => request('/api/info'),
-  search: ({ q, category = 'all', providers = null }) => {
+  search: ({ q, category = 'all', providers = null, lang = 'all' }) => {
     const params = new URLSearchParams({ q, category })
     if (providers && providers.length) params.set('providers', providers.join(','))
+    if (lang && lang !== 'all') params.set('lang', lang)
     return request(`/api/search?${params.toString()}`)
   },
+  discover: () => request('/api/discover'),
   downloads: () => request('/api/downloads'),
   addDownload: (payload) => request('/api/downloads', { method: 'POST', body: payload }),
   pause: (id) => request(`/api/downloads/${id}/pause`, { method: 'POST' }),

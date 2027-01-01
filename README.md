@@ -81,7 +81,8 @@ Para actualizar, instala el nuevo APK encima o usa `adb install -r` (conserva aj
 
 ## ✨ Qué incluye
 
-- **Búsqueda multi-fuente** (TPB, Torrents CSV, Nyaa) agrupada por título con carátulas IMDb/TMDB/TVmaze/Kitsu/iTunes.
+- **Búsqueda multi-fuente** (TPB, Torrents CSV, Nyaa) agrupada por título con carátulas IMDb/TMDB/TVmaze/Kitsu/iTunes, **banderas de idiomas** por torrent y filtro por idioma.
+- **Descubrimiento**: secciones de **Tendencias**, **Nuevas películas**, **Películas populares** y **Series populares** en Inicio.
 - **Streaming secuencial** con WebTorrent, sin esperar a que termine la descarga.
 - **Reproductor web** con audio/subtítulos externos e incrustados, HLS con ffmpeg, pantalla completa y control remoto.
 - **Reanudar donde lo dejaste** persistente (web y Android).
@@ -116,6 +117,7 @@ npm test         # pruebas de humo
 | `PORT` | Puerto HTTP | `8090` |
 | `HOST` | Interfaz de escucha | `0.0.0.0` |
 | `PEDROFLIX_DATA` | Carpeta de datos | `./data` |
+| `PEDROFLIX_UPLOAD_LIMIT` | Límite de subida de WebTorrent (bytes/s) | `524288` (512 KB/s) |
 
 Atajos del reproductor: `Espacio`/`K` play-pausa · `←`/`→` ±10 s · `F` pantalla completa · `M` silencio · `Esc` cerrar diálogos.
 
@@ -165,7 +167,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 | `GET` | `/stream/:id/:index/:name` | Streaming HTTP con `Range` y cabeceras DLNA |
 | `GET` | `/hls/:id/:index/index.m3u8` | Transcodificación HLS |
 
-Los eventos en tiempo real (`downloads`, `player`, `tvs`, `settings`, `notify`) viajan por **Socket.IO**.
+Los eventos en tiempo real (`downloads`, `player`, `tvs`, `settings`, `notify`) viajan por **Socket.IO**. WebTorrent usa LSD/NAT-PMP/UPnP desactivados, conexiones limitadas y subida limitada para no saturar la red local ni bloquear el DNS del router.
 
 ---
 

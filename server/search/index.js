@@ -2,6 +2,7 @@ import * as apibay from './apibay.js'
 import * as torrentscsv from './torrentscsv.js'
 import * as nyaa from './nyaa.js'
 import { parseReleaseName, normalizeTitleKey } from '../media-utils.js'
+import { detectLanguages } from '../languages.js'
 
 export const PROVIDERS = {
   apibay: { label: 'TPB (apibay)', search: apibay.search },
@@ -9,7 +10,7 @@ export const PROVIDERS = {
   nyaa: { label: 'Nyaa', search: nyaa.search }
 }
 
-export async function searchAll (query, { category = 'all', providers = null } = {}) {
+export async function searchAll (query, { category = 'all', providers = null, lang = 'all' } = {}) {
   const q = String(query || '').trim()
   if (!q) return { results: [], errors: [], providers: Object.keys(PROVIDERS) }
 
@@ -49,7 +50,6 @@ export async function searchAll (query, { category = 'all', providers = null } =
     results = results.filter((r) => r.category === category)
   }
   results.sort((a, b) => (b.seeders - a.seeders) || ((b.addedAt || 0) - (a.addedAt || 0)))
-  results = results.slice(0, 160)
 
   for (const r of results) {
     const parsed = parseReleaseName(r.name)
@@ -57,9 +57,15 @@ export async function searchAll (query, { category = 'all', providers = null } =
     r.year = parsed.year
     r.season = parsed.season
     r.episode = parsed.episode
+    r.languages = detectLanguages(r.name)
     const yearKey = ['tv', 'anime'].includes(r.category) ? '' : (r.year || '')
     r.groupId = `${normalizeTitleKey(r.cleanTitle)}|${yearKey}`
   }
+
+  if (lang && lang !== 'all') {
+    results = results.filter((r) => Array.isArray(r.languages) && r.languages.includes(lang))
+  }
+  results = results.slice(0, 160)
 
   return { results, errors, providers: okProviders }
 }

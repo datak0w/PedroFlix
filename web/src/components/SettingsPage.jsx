@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Icon, Spinner } from '../lib/icons.jsx'
 import { api } from '../lib/api.js'
+import { LANGUAGE_OPTIONS } from '../lib/languages.js'
 
 const LANGUAGES = [
   { value: 'auto', label: 'Automático (pista original)' },
@@ -150,6 +151,20 @@ export function SettingsPage ({ settings, info, addToast, onSave }) {
               onChange={(e) => update({ preferredSubtitleLang: e.target.value }, 'Idioma de subtítulos guardado')}
             >
               {SUBTITLE_LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+            </select>
+          </label>
+
+          <label className="settings-field">
+            <span>Buscar torrents en</span>
+            <select
+              value={current.searchLang || 'all'}
+              disabled={saving === 'searchLang'}
+              onChange={(e) => update({ searchLang: e.target.value }, 'Filtro de idioma guardado')}
+            >
+              <option value="all">Todos los idiomas</option>
+              {LANGUAGE_OPTIONS.filter((l) => l.value !== 'lat' && l.value !== 'mul').map((l) => (
+                <option key={l.value} value={l.value}>{l.flag} {l.label}</option>
+              ))}
             </select>
           </label>
 

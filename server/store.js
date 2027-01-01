@@ -12,6 +12,7 @@ const DEFAULTS = {
     samsungTokens: {},
     localVolume: 100,
     uiLang: 'es',
+    searchLang: 'all',
     preferredAudioLang: 'auto',
     preferredSubtitleLang: 'off',
     autoResume: true,

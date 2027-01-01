@@ -27,6 +27,7 @@ import { TvService } from './players/tv.js'
 import { extractInfoHash, magnetName } from './media-utils.js'
 import { artwork } from './artwork.js'
 import { TrackService, createTracksRouter } from './tracks.js'
+import { getDiscover, warmDiscover } from './discover.js'
 
 const torrents = new TorrentManager()
 const tv = new TvService({ store })
@@ -84,7 +85,7 @@ async function qrFor (url) {
   return qrCache.get(url)
 }
 
-const PUBLIC_SETTING_KEYS = ['uiLang', 'preferredAudioLang', 'preferredSubtitleLang', 'autoResume', 'defaultTarget', 'ccSize', 'providers']
+const PUBLIC_SETTING_KEYS = ['uiLang', 'searchLang', 'preferredAudioLang', 'preferredSubtitleLang', 'autoResume', 'defaultTarget', 'ccSize', 'providers']
 
 function publicSettings () {
   const s = store.data.settings || {}
@@ -107,6 +108,7 @@ app.post('/api/settings', (req, res) => {
     if (!(key in body)) continue
     if (key === 'autoResume') patch[key] = !!body[key]
     else if (key === 'uiLang') patch[key] = ['es', 'en', 'it'].includes(body[key]) ? body[key] : current.uiLang || 'es'
+    else if (key === 'searchLang') patch[key] = typeof body[key] === 'string' ? body[key].slice(0, 16) : current.searchLang || 'all'
     else if (key === 'defaultTarget') patch[key] = ['web', 'local', 'tv'].includes(body[key]) ? body[key] : current.defaultTarget || 'web'
     else if (key === 'ccSize') patch[key] = ['sm', 'md', 'lg'].includes(body[key]) ? body[key] : current.ccSize || 'md'
     else if (key === 'providers') {
@@ -172,10 +174,16 @@ app.get('/api/artwork', wrap(async (req, res) => {
 app.get('/api/search', wrap(async (req, res) => {
   const q = String(req.query.q || '')
   const category = String(req.query.category || 'all')
+  const lang = String(req.query.lang || 'all')
   const providers = req.query.providers ? String(req.query.providers).split(',').map((s) => s.trim()).filter(Boolean) : null
-  const out = await searchAll(q, { category, providers })
+  const out = await searchAll(q, { category, providers, lang })
   res.json(out)
 }))
+
+app.get('/api/discover', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=60')
+  res.json(getDiscover())
+})
 
 app.get('/api/downloads', (req, res) => {
   res.json(torrents.list())
@@ -435,6 +443,7 @@ server.listen(PORT, HOST, () => {
   for (const u of lanUrls()) console.log(`  Red:     ${u}`)
   console.log(`  mpv: ${hasMpv ? 'sí' : 'no'} · ffmpeg: ${hasFfmpeg ? 'sí' : 'no'}`)
   console.log('')
+  warmDiscover()
   tv.discover().catch((err) => console.warn('[tv] Descubrimiento inicial:', err.message))
 })
 

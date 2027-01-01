@@ -9,6 +9,7 @@ import {
 } from '../lib/format.js'
 import { useArtwork } from '../lib/artwork.js'
 import { Poster } from './Poster.jsx'
+import { LangFlags } from './LangFlags.jsx'
 
 function fileRank (download, f) {
   if (f.index === download.primaryFile) return 0
@@ -103,6 +104,7 @@ export function LibraryModal ({ download, player, play, navigate, addToast, onCl
                 </span>
                 <span>{formatBytes(download.size || 0)}</span>
                 <span>{providerLabel(download.provider)}</span>
+                <LangFlags codes={download.languages} />
                 {download.addedAt ? <span>{timeAgo(download.addedAt)}</span> : null}
                 {playingHere && <span className="badge status-active">En reproducción</span>}
               </div>

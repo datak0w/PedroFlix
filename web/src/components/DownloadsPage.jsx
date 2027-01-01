@@ -12,6 +12,7 @@ import {
 import { useArtwork } from '../lib/artwork.js'
 import { useInView } from '../lib/useInView.js'
 import { Poster } from './Poster.jsx'
+import { LangFlags } from './LangFlags.jsx'
 
 function fileRank (d, f) {
   if (f.index === d.primaryFile) return 0
@@ -73,6 +74,7 @@ function DownloadCard ({
               </span>
               <span className="badge ghost">{CATEGORY_LABELS[d.category] || 'Otros'}</span>
               <span className="badge ghost">{providerLabel(d.provider)}</span>
+              <LangFlags codes={d.languages} />
               {playingHere && (
                 <button className="badge status-active badge-btn" onClick={() => navigate('reproductor')}>
                   <Icon name="play" size={11} /> En reproducción

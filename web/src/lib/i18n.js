@@ -513,6 +513,41 @@ const dict = {
   }
 }
 
+Object.assign(dict.en, {
+  'Buscar torrents en': 'Search torrents in',
+  'Todos los idiomas': 'All languages',
+  'Filtro de idioma guardado': 'Language filter saved',
+  'Tendencias': 'Trending',
+  'Torrents populares ahora mismo': 'Popular torrents right now',
+  'Títulos populares para descubrir': 'Popular titles to discover',
+  'Nuevas películas': 'New movies',
+  'Estrenos recientes': 'Recent releases',
+  'Películas populares': 'Popular movies',
+  'Imprescindibles': 'Must-see',
+  'Series populares': 'Popular series',
+  'Series que todo el mundo ve': 'Series everyone is watching',
+  'Noruego': 'Norwegian', 'Danés': 'Danish', 'Finés': 'Finnish',
+  'Griego': 'Greek', 'Hebreo': 'Hebrew', 'Ucraniano': 'Ukrainian',
+  'Euskera': 'Basque', 'Gallego': 'Galician', 'Varios idiomas': 'Multiple languages'
+})
+Object.assign(dict.it, {
+  'Buscar torrents en': 'Cerca torrent in',
+  'Todos los idiomas': 'Tutte le lingue',
+  'Filtro de idioma guardado': 'Filtro lingua salvato',
+  'Tendencias': 'Di tendenza',
+  'Torrents populares ahora mismo': 'Torrent popolari in questo momento',
+  'Títulos populares para descubrir': 'Titoli popolari da scoprire',
+  'Nuevas películas': 'Nuovi film',
+  'Estrenos recientes': 'Uscite recenti',
+  'Películas populares': 'Film popolari',
+  'Imprescindibles': 'Da non perdere',
+  'Series populares': 'Serie popolari',
+  'Series que todo el mundo ve': 'Serie che tutti guardano',
+  'Noruego': 'Norvegese', 'Danés': 'Danese', 'Finés': 'Finlandese',
+  'Griego': 'Greco', 'Hebreo': 'Ebraico', 'Ucraniano': 'Ucraino',
+  'Euskera': 'Basco', 'Gallego': 'Gallego', 'Varios idiomas': 'Più lingue'
+})
+
 const rules = {
   en: [
     [/^(\d+) versiones disponibles$/, '$1 versions available'],

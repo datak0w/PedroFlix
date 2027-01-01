@@ -50,6 +50,7 @@ export default function App () {
   const [info, setInfo] = useState(null)
   const [settings, setSettings] = useState({
     uiLang: 'es',
+    searchLang: 'all',
     preferredAudioLang: 'auto',
     preferredSubtitleLang: 'off',
     autoResume: true,

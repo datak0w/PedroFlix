@@ -3,6 +3,7 @@ import { Icon, Spinner } from '../lib/icons.jsx'
 import { CATEGORY_LABELS, downloadStatusInfo, formatBytes, providerLabel } from '../lib/format.js'
 import { useArtwork } from '../lib/artwork.js'
 import { Poster } from './Poster.jsx'
+import { LangFlags } from './LangFlags.jsx'
 
 export function TitleModal ({ group, downloadsByHash, playOrAdd, addOnly, copyMagnet, busy, navigate, onClose }) {
   const art = useArtwork({ title: group.title, year: group.year, category: group.category, details: true })
@@ -84,6 +85,7 @@ export function TitleModal ({ group, downloadsByHash, playOrAdd, addOnly, copyMa
                       <span className="seed"><Icon name="seed" size={13} /> {r.seeders}</span>
                       <span className="leech">↓ {r.leechers}</span>
                       <span>{providerLabel(r.provider)}</span>
+                      <LangFlags codes={r.languages} />
                       {r.season ? <span>S{r.season}{r.episode ? `E${String(r.episode).padStart(2, '0')}` : ''}</span> : null}
                       {rec && (
                         <span className={`badge status-${status.tone}`}>

@@ -5,11 +5,22 @@ import WebTorrent from 'webtorrent'
 import { DOWNLOAD_DIR, TORRENT_DIR } from './config.js'
 import { store } from './store.js'
 import { buildMagnet, extractInfoHash, magnetName, isVideoFile, isAudioFile, isSubtitleFile, isPlayableFile, isSampleFile } from './media-utils.js'
+import { detectLanguages } from './languages.js'
 
 export class TorrentManager extends EventEmitter {
   constructor () {
     super()
-    this.client = new WebTorrent({ maxConns: 120, dht: true, utp: true })
+    const uploadLimit = Math.max(64 * 1024, Number(process.env.PEDROFLIX_UPLOAD_LIMIT) || 512 * 1024)
+    this.client = new WebTorrent({
+      maxConns: 60,
+      dht: true,
+      utp: true,
+      lsd: false,
+      natUpnp: false,
+      natPmp: false,
+      seedOutgoingConnections: false,
+      uploadLimit
+    })
     this.client.on('error', (err) => console.error('[webtorrent]', err?.message || err))
     this.paused = false
     this._tick = setInterval(() => {
@@ -421,6 +432,7 @@ export class TorrentManager extends EventEmitter {
       ratio,
       eta,
       primaryFile: rec.primaryFile ?? null,
+      languages: detectLanguages(rec.name, ...(rec.files || []).map((f) => f.name)),
       files: rec.files || []
     }
   }
