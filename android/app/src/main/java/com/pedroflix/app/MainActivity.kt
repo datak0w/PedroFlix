@@ -280,7 +280,7 @@ class MainActivity : AppCompatActivity() {
 
         section("ALMACENAMIENTO")
         row("Ubicación de descargas", "Si hay tarjeta SD insertada, se usa primero.", TorrentEngine.storageSummary())
-        row("Versión", "PedroFlix para Android", "1.0.0")
+        row("Versión", "PedroFlix para Android", BuildConfig.VERSION_NAME)
     }
 
     private fun showLanguagePicker(title: String, current: String, includeAuto: Boolean, includeOff: Boolean, onPick: (String) -> Unit) {
