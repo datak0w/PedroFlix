@@ -87,8 +87,8 @@ Para actualizar, instala el nuevo APK encima o usa `adb install -r` (conserva aj
 - **Reproductor web** con audio/subtítulos externos e incrustados, HLS con ffmpeg, pantalla completa y control remoto.
 - **Reanudar donde lo dejaste** persistente (web y Android).
 - **Intro PedroFlix** antes de reproducir, desde Inicio y desde Descargas (saltable, con sonido).
-- **Enviar a tu TV por DLNA** desde web o Android, con mando remoto y volumen.
-- **App Android autónoma** (libtorrent4j + ExoPlayer) con **sugerencias/Tendencias**, banderas de idioma, filtro de idioma para descargas, almacenamiento en SD preferente, descargas, streaming temporal y Ajustes.
+- **Enviar a tu TV por DLNA** desde web o Android, con mando remoto y volumen, y **Chromecast** desde la app Android (botón Cast).
+- **App Android autónoma** (libtorrent4j + ExoPlayer) con **sugerencias/Tendencias**, banderas de idioma, filtro de idioma para descargas, **envío a Chromecast y TV por DLNA**, almacenamiento en SD preferente, descargas, streaming temporal y Ajustes.
 - **Ajustes** en web y Android: idioma de la aplicación (Español / English / Italiano), idiomas de audio/subtítulos, tamaño de subtítulos, reanudación automática, borrar historial y fuentes de búsqueda.
 
 ---

@@ -11,8 +11,8 @@ android {
         applicationId = "com.pedroflix.app"
         minSdk = 28
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.3.1"
+        versionCode = 7
+        versionName = "1.4.0"
     }
 
     buildTypes {
@@ -59,4 +59,5 @@ dependencies {
     implementation("org.libtorrent4j:libtorrent4j:2.1.0-39")
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
+    implementation("com.google.android.gms:play-services-cast-framework:21.5.0")
 }

@@ -133,6 +133,8 @@ class CastServer(
                 append("Content-Type: ").append(mime).append("\r\n")
                 append("Content-Length: ").append(length).append("\r\n")
                 append("Accept-Ranges: bytes\r\n")
+                append("Access-Control-Allow-Origin: *\r\n")
+                append("Cache-Control: no-cache\r\n")
                 append("transferMode.dlna.org: Streaming\r\n")
                 append("contentFeatures.dlna.org: DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000\r\n")
                 if (partial) append("Content-Range: bytes ").append(start).append("-").append(end).append("/").append(total).append("\r\n")

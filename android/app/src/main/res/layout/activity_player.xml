@@ -72,6 +72,15 @@
             android:textSize="16sp"
             android:textStyle="bold" />
 
+        <androidx.mediarouter.app.MediaRouteButton
+            android:id="@+id/chromecastButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_button_ghost"
+            android:contentDescription="Chromecast"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/castButton"
             android:layout_width="wrap_content"

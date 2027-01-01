@@ -42,6 +42,15 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.PlayerView
+import androidx.mediarouter.app.MediaRouteButton
+import com.google.android.gms.cast.CastMediaControlIntent
+import com.google.android.gms.cast.MediaInfo
+import com.google.android.gms.cast.MediaLoadRequestData
+import com.google.android.gms.cast.MediaMetadata
+import com.google.android.gms.cast.framework.CastButtonFactory
+import com.google.android.gms.cast.framework.CastContext
+import com.google.android.gms.cast.framework.CastSession
+import com.google.android.gms.cast.framework.SessionManagerListener
 import java.util.Locale
 
 class PlayerActivity : AppCompatActivity() {
@@ -50,6 +59,7 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var playerView: PlayerView
     private lateinit var titleView: TextView
     private lateinit var castButton: TextView
+    private lateinit var chromecastButton: MediaRouteButton
     private lateinit var loadingStatus: TextView
     private lateinit var introOverlay: android.widget.FrameLayout
     private lateinit var introMonogram: TextView
@@ -72,6 +82,29 @@ class PlayerActivity : AppCompatActivity() {
     private var casting = false
     private var castServer: CastServer? = null
     private var castTv: TvDevice? = null
+    private var castContext: CastContext? = null
+    private var chromecastServer: CastServer? = null
+    private var chromecastSession: CastSession? = null
+    private var chromecastActive = false
+    private val castSessionListener = object : SessionManagerListener<CastSession> {
+        override fun onSessionStarted(session: CastSession, sessionId: String) {
+            runOnUiThread { if (!isFinishing) startChromecastCast(session) }
+        }
+        override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) {
+            runOnUiThread { if (!isFinishing && !chromecastActive) startChromecastCast(session) }
+        }
+        override fun onSessionEnded(session: CastSession, error: Int) {
+            runOnUiThread { stopChromecastInternal(false) }
+        }
+        override fun onSessionStarting(session: CastSession) {}
+        override fun onSessionStartFailed(session: CastSession, error: Int) {
+            runOnUiThread { Toast.makeText(this@PlayerActivity, "No se pudo conectar con Chromecast", Toast.LENGTH_SHORT).show() }
+        }
+        override fun onSessionEnding(session: CastSession) {}
+        override fun onSessionResuming(session: CastSession, sessionId: String) {}
+        override fun onSessionResumeFailed(session: CastSession, error: Int) {}
+        override fun onSessionSuspended(session: CastSession, reason: Int) {}
+    }
     private val progressHandler = Handler(Looper.getMainLooper())
     private val progressRunnable = object : Runnable {
         override fun run() {
@@ -96,6 +129,7 @@ class PlayerActivity : AppCompatActivity() {
         playerView = findViewById(R.id.playerView)
         titleView = findViewById(R.id.playerTitle)
         castButton = findViewById(R.id.castButton)
+        chromecastButton = findViewById(R.id.chromecastButton)
         loadingStatus = findViewById(R.id.loadingStatus)
         introOverlay = findViewById(R.id.introOverlay)
         introMonogram = findViewById(R.id.introMonogram)
@@ -116,6 +150,7 @@ class PlayerActivity : AppCompatActivity() {
         findViewById<View>(R.id.backButton).setOnClickListener { finish() }
         findViewById<View>(R.id.optionsButton).setOnClickListener { showTrackDialog() }
         castButton.setOnClickListener { showCastDialog() }
+        setupChromecast()
 
         playerView.keepScreenOn = true
         startPlayback()
@@ -883,6 +918,120 @@ class PlayerActivity : AppCompatActivity() {
         dialog.show()
     }
 
+    private fun setupChromecast() {
+        try {
+            val ctx = CastContext.getSharedInstance(this)
+            castContext = ctx
+            CastButtonFactory.setUpMediaRouteButton(this, chromecastButton)
+            try {
+                chromecastButton.setRemoteIndicatorDrawable(ContextCompat.getDrawable(this, R.drawable.ic_cast))
+            } catch (_: Throwable) {}
+            chromecastButton.visibility = View.VISIBLE
+            try {
+                ctx.sessionManager.addSessionManagerListener(castSessionListener, CastSession::class.java)
+            } catch (_: Throwable) {}
+        } catch (e: Throwable) {
+            chromecastButton.visibility = View.GONE
+        }
+    }
+
+    private fun startChromecastCast(session: CastSession) {
+        val rec = TorrentEngine.getRecord(infoHash)
+        val file = rec?.files?.firstOrNull { it.index == fileIndex }
+        if (rec == null || file == null) {
+            Toast.makeText(this, "Este archivo aún no está listo para enviar a Chromecast", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val ip = CastServer.localIp()
+        if (ip == null) {
+            Toast.makeText(this, "Conéctate a la misma red WiFi que el Chromecast", Toast.LENGTH_LONG).show()
+            return
+        }
+        val mime = MediaUtils.mimeFor(file.name)
+        val server = CastServer(infoHash, fileIndex, file.name.substringAfterLast('/'), mime, mediaTitle)
+        try { server.start() } catch (e: Throwable) {
+            Toast.makeText(this, "No se pudo iniciar el servidor local: ${e.message}", Toast.LENGTH_LONG).show()
+            return
+        }
+        val url = server.url(ip)
+        val wasPlaying = try { player?.playWhenReady == true } catch (_: Throwable) { false }
+        stopCastInternal()
+        stopChromecastInternal(false)
+        casting = true
+        try { player?.playWhenReady = false } catch (_: Throwable) {}
+        Toast.makeText(this, "Preparando datos para Chromecast…", Toast.LENGTH_SHORT).show()
+        Thread {
+            try {
+                if (!TorrentEngine.prefetchForCast(infoHash, fileIndex)) {
+                    server.stop()
+                    runOnUiThread {
+                        stopChromecastInternal(true)
+                        if (!isFinishing) {
+                            if (wasPlaying) try { player?.playWhenReady = true } catch (_: Throwable) {}
+                            Toast.makeText(this, "El torrent no está dando datos suficientes. Prueba otra versión con más seeds.", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    return@Thread
+                }
+                val client = session.remoteMediaClient ?: throw RuntimeException("Chromecast no conectado")
+                val mediaInfo = MediaInfo.Builder(url)
+                    .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
+                    .setContentType(mime)
+                    .setContentUrl(url)
+                    .setMetadata(MediaMetadata(MediaMetadata.MEDIA_TYPE_MOVIE).apply { putString(MediaMetadata.KEY_TITLE, mediaTitle) })
+                    .build()
+                val request = MediaLoadRequestData.Builder()
+                    .setMediaInfo(mediaInfo)
+                    .setAutoplay(true)
+                    .build()
+                client.load(request).setResultCallback { result ->
+                    if (result.status.isSuccess) {
+                        runOnUiThread {
+                            if (isFinishing) {
+                                server.stop()
+                                return@runOnUiThread
+                            }
+                            chromecastServer = server
+                            chromecastSession = session
+                            chromecastActive = true
+                            casting = true
+                            loadingStatus.visibility = View.GONE
+                            try { player?.playWhenReady = false } catch (_: Throwable) {}
+                            Toast.makeText(this, "Reproduciendo en Chromecast (${ip})", Toast.LENGTH_LONG).show()
+                        }
+                    } else {
+                        server.stop()
+                        runOnUiThread {
+                            casting = false
+                            if (wasPlaying) try { player?.playWhenReady = true } catch (_: Throwable) {}
+                            if (!isFinishing) Toast.makeText(this, "Chromecast rechazó el vídeo: ${result.status.statusMessage ?: "error"}", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            } catch (e: Throwable) {
+                server.stop()
+                runOnUiThread {
+                    casting = false
+                    if (wasPlaying) try { player?.playWhenReady = true } catch (_: Throwable) {}
+                    if (!isFinishing) Toast.makeText(this, "No se pudo enviar a Chromecast: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun stopChromecastInternal(endSession: Boolean = true) {
+        val server = chromecastServer
+        chromecastServer = null
+        chromecastSession = null
+        val wasActive = chromecastActive
+        chromecastActive = false
+        try { server?.stop() } catch (_: Throwable) {}
+        if (wasActive || castTv == null) casting = false
+        if (endSession) {
+            try { castContext?.sessionManager?.endCurrentSession(true) } catch (_: Throwable) {}
+        }
+    }
+
     private fun startCast(dev: TvDevice) {
         val rec = TorrentEngine.getRecord(infoHash)
         val file = rec?.files?.firstOrNull { it.index == fileIndex }
@@ -903,6 +1052,7 @@ class PlayerActivity : AppCompatActivity() {
         }
         val url = server.url(ip)
         val wasPlaying = try { player?.playWhenReady == true } catch (_: Throwable) { false }
+        stopChromecastInternal(true)
         stopCastInternal()
         castButton.text = "TV…"
         try { player?.playWhenReady = false } catch (_: Throwable) {}
@@ -993,6 +1143,10 @@ class PlayerActivity : AppCompatActivity() {
         progressHandler.removeCallbacks(progressRunnable)
         saveCurrentProgress()
         stopCastInternal()
+        stopChromecastInternal(true)
+        try {
+            castContext?.sessionManager?.removeSessionManagerListener(castSessionListener, CastSession::class.java)
+        } catch (_: Throwable) {}
         try { player?.release() } catch (_: Throwable) {}
         player = null
         playerView.player = null
