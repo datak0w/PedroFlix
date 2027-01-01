@@ -11,7 +11,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -40,6 +42,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var settingsContainer: LinearLayout
     private lateinit var searchInput: EditText
     private lateinit var searchButton: TextView
+    private lateinit var searchClear: TextView
     private lateinit var searchProgress: View
     private lateinit var searchStatus: TextView
     private lateinit var searchResults: androidx.recyclerview.widget.RecyclerView
@@ -102,6 +105,7 @@ class MainActivity : AppCompatActivity() {
         settingsContainer = findViewById(R.id.settingsContainer)
         searchInput = findViewById(R.id.searchInput)
         searchButton = findViewById(R.id.searchButton)
+        searchClear = findViewById(R.id.searchClear)
         searchProgress = findViewById(R.id.searchProgress)
         searchStatus = findViewById(R.id.searchStatus)
         searchResults = findViewById(R.id.searchResults)
@@ -144,6 +148,21 @@ class MainActivity : AppCompatActivity() {
                 true
             } else false
         }
+        searchClear.setOnClickListener {
+            searchInput.setText("")
+            showDiscover()
+        }
+        searchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                val hasText = !s.isNullOrEmpty()
+                searchClear.visibility = if (hasText) View.VISIBLE else View.GONE
+                if (!hasText && searchResults.visibility == View.VISIBLE) {
+                    showDiscover()
+                }
+            }
+        })
         findViewById<View>(R.id.goSearchButton).setOnClickListener { switchTab("search") }
     }
 

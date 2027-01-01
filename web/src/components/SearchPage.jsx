@@ -340,6 +340,21 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
     return { groups: arr, filteredCount: list.length }
   }, [results, category])
 
+  const clearSearch = () => {
+    if (searched) {
+      goHome()
+      setTimeout(() => inputRef.current?.focus(), 0)
+    } else {
+      setQ('')
+      inputRef.current?.focus()
+    }
+  }
+
+  const handleQueryChange = (value) => {
+    setQ(value)
+    if (!value && searched) goHome()
+  }
+
   const searchForm = (
     <form className="search-form" onSubmit={(e) => { e.preventDefault(); doSearch(q) }}>
       <Icon name="search" size={22} className="search-leading" />
@@ -347,7 +362,7 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
         ref={inputRef}
         type="search"
         value={q}
-        onChange={(e) => setQ(e.target.value)}
+        onChange={(e) => handleQueryChange(e.target.value)}
         placeholder="Busca películas, series, anime…"
         autoComplete="off"
         autoCorrect="off"
@@ -355,7 +370,7 @@ export function SearchPage ({ downloads, player, play, navigate, addToast, setti
         aria-label="Buscar en PedroFlix"
       />
       {q && (
-        <button type="button" className="icon-btn search-clear" onClick={() => { setQ(''); inputRef.current?.focus() }} aria-label="Borrar búsqueda">
+        <button type="button" className="icon-btn search-clear" onClick={clearSearch} aria-label="Borrar búsqueda" title="Borrar búsqueda">
           <Icon name="close" size={17} />
         </button>
       )}
